@@ -1,38 +1,62 @@
-#ifndef CHILD_H
-#define CHILD_H
+#include "Parent.h"
 
-#include <iostream>
-#include <string>
-using namespace std;
+void createListParent(ListParent &L) {
+    L.first = NULL;
+}
 
-// Info element child berupa tipe bentukan
-struct Kendaraan {
-    string nomorPlat;
-    string namaPemilik;
-    string jenisKendaraan;
-    string merek;
-    int tahun;
-};
+adrParent allocateParent(infotypeParent x) {
+    adrParent P = new elmParent;
+    P->info = x;
+    P->next = NULL;
+    return P;
+}
 
-typedef Kendaraan infotypeChild;
-typedef struct elmChild *adrChild;
+void insertLastParent(ListParent &L, adrParent P) {
+    if (L.first == NULL) {
+        L.first = P;
+    } else {
+        adrParent Q = L.first;
+        while (Q->next != NULL) {
+            Q = Q->next;
+        }
+        Q->next = P;
+    }
+}
 
-struct elmChild {
-    infotypeChild info;
-    adrChild next;
-};
+// P harus elemen yang ada di dalam list L.
+// Relasi milik P harus dihapus lebih dulu.
+void deleteParent(ListParent &L, adrParent P) {
+    if (L.first == P) {                  // delete first
+        L.first = P->next;
+    } else {                             // delete after
+        adrParent Q = L.first;
+        while (Q->next != P) {
+            Q = Q->next;
+        }
+        Q->next = P->next;
+    }
+    delete P;
+}
 
-struct ListChild {
-    adrChild first;
-};
+adrParent findParent(ListParent L, string idArea) {
+    adrParent P = L.first;
+    while (P != NULL && P->info.idArea != idArea) {
+        P = P->next;
+    }
+    return P;
+}
 
-void createListChild(ListChild &L);
-adrChild allocateChild(infotypeChild x);
-void insertLastChild(ListChild &L, adrChild C);         // b
-void deleteChild(ListChild &L, adrChild C);             // e
-adrChild findChild(ListChild L, string nomorPlat);      // h
-void printChild(adrChild C);
-void showAllChild(ListChild L);                         // k
+void printParent(adrParent P) {
+    cout << P->info.idArea << " | " << P->info.namaArea << " | " << P->info.lokasi
+         << " | Kapasitas: " << P->info.kapasitas
+         << " | Tarif/jam: " << P->info.tarifPerJam << endl;
+}
 
-#endif
-
+void showAllParent(ListParent L) {
+    if (L.first == NULL) {
+        cout << "Belum ada data area." << endl;
+    }
+    for (adrParent P = L.first; P != NULL; P = P->next) {
+        printParent(P);
+    }
+}
