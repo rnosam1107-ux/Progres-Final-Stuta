@@ -1,79 +1,63 @@
 #include "Child.h"
-#include "Relation.h"
-#include <iostream>
-using namespace std;
 
-Child* childHead = NULL;
-
-Child* findChild(const string& plat) {
-    Child* c = childHead;
-    while (c != NULL) {
-        if (c->nomorPlat == plat) return c;
-        c = c->next;
-    }
-    return NULL;
+void createListChild(ListChild &L) {
+    L.first = NULL;
 }
 
-void insertChild() {
-    cout << "\n--- TAMBAH KENDARAAN ---\n";
-    string plat = inputText("Nomor plat: ");
-    if (plat.empty() || findChild(plat) != NULL) {
-        cout << "Nomor plat kosong atau sudah terdaftar.\n";
-        return;
-    }
-
-    Child* c = new Child;
-    c->nomorPlat = plat;
-    c->namaPemilik = inputText("Nama pemilik: ");
-    c->jenisKendaraan = inputText("Jenis kendaraan (Mobil/Motor): ");
-    c->merek = inputText("Merek: ");
-    c->tahun = inputInt("Tahun kendaraan: ", 1900);
-    c->next = NULL;
-
-    if (childHead == NULL) childHead = c;
-    else {
-        Child* bantu = childHead;
-        while (bantu->next != NULL) bantu = bantu->next;
-        bantu->next = c;
-    }
-    cout << "Kendaraan berhasil ditambahkan.\n";
+adrChild allocateChild(infotypeChild x) {
+    adrChild C = new elmChild;
+    C->info = x;
+    C->next = NULL;
+    return C;
 }
 
-void deleteChild() {
-    cout << "\n--- HAPUS KENDARAAN ---\n";
-    string plat = inputText("Nomor plat yang dihapus: ");
-    Child* target = findChild(plat);
-    if (target == NULL) {
-        cout << "Kendaraan tidak ditemukan.\n";
-        return;
-    }
-
-    // Hapus relasi terlebih dahulu agar tidak ada pointer Child yang menggantung.
-    deleteRelationByChild(target);
-
-    Child* current = childHead;
-    Child* previous = NULL;
-    while (current != NULL && current != target) {
-        previous = current;
-        current = current->next;
-    }
-    if (previous == NULL) childHead = target->next;
-    else previous->next = target->next;
-    delete target;
-    cout << "Kendaraan dan seluruh transaksi terkait berhasil dihapus.\n";
-}
-
-void showAllChild() {
-    cout << "\n--- DAFTAR KENDARAAN ---\n";
-    if (childHead == NULL) {
-        cout << "Belum ada data kendaraan.\n";
-        return;
-    }
-    Child* c = childHead;
-    while (c != NULL) {
-        cout << c->nomorPlat << " | " << c->namaPemilik << " | "
-             << c->jenisKendaraan << " | " << c->merek
-             << " | Tahun: " << c->tahun << '\n';
-        c = c->next;
+void insertLastChild(ListChild &L, adrChild C) {
+    if (L.first == NULL) {
+        L.first = C;
+    } else {
+        adrChild Q = L.first;
+        while (Q->next != NULL) {
+            Q = Q->next;
+        }
+        Q->next = C;
     }
 }
+
+// C harus elemen yang ada di dalam list L.
+// Relasi milik C harus dihapus lebih dulu.
+void deleteChild(ListChild &L, adrChild C) {
+    if (L.first == C) {                  // delete first
+        L.first = C->next;
+    } else {                             // delete after
+        adrChild Q = L.first;
+        while (Q->next != C) {
+            Q = Q->next;
+        }
+        Q->next = C->next;
+    }
+    delete C;
+}
+
+adrChild findChild(ListChild L, string nomorPlat) {
+    adrChild C = L.first;
+    while (C != NULL && C->info.nomorPlat != nomorPlat) {
+        C = C->next;
+    }
+    return C;
+}
+
+void printChild(adrChild C) {
+    cout << C->info.nomorPlat << " | " << C->info.namaPemilik << " | "
+         << C->info.jenisKendaraan << " | " << C->info.merek
+         << " | Tahun: " << C->info.tahun << endl;
+}
+
+void showAllChild(ListChild L) {
+    if (L.first == NULL) {
+        cout << "Belum ada data kendaraan." << endl;
+    }
+    for (adrChild C = L.first; C != NULL; C = C->next) {
+        printChild(C);
+    }
+}
+
