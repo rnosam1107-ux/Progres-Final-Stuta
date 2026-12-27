@@ -1,23 +1,37 @@
 #ifndef CHILD_H
 #define CHILD_H
 
+#include <iostream>
 #include <string>
 using namespace std;
 
-struct Child {
+// Info element child berupa tipe bentukan
+struct Kendaraan {
     string nomorPlat;
     string namaPemilik;
     string jenisKendaraan;
     string merek;
     int tahun;
-    Child* next;
 };
 
-extern Child* childHead;
+typedef Kendaraan infotypeChild;
+typedef struct elmChild *adrChild;
 
-Child* findChild(const string& plat);
-void insertChild();
-void deleteChild();
-void showAllChild();
+struct elmChild {
+    infotypeChild info;
+    adrChild next;
+};
+
+struct ListChild {
+    adrChild first;
+};
+
+void createListChild(ListChild &L);
+adrChild allocateChild(infotypeChild x);
+void insertLastChild(ListChild &L, adrChild C);         // b
+void deleteChild(ListChild &L, adrChild C);             // e
+adrChild findChild(ListChild L, string nomorPlat);      // h
+void printChild(adrChild C);
+void showAllChild(ListChild L);                         // k
 
 #endif
