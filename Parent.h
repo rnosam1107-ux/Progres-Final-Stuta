@@ -1,49 +1,37 @@
 #ifndef PARENT_H
 #define PARENT_H
 
-#include <string>
 #include <iostream>
-#include <limits>
+#include <string>
 using namespace std;
 
-// Fungsi input bersama ditempatkan di header yang sudah ada agar
-// proyek tidak memerlukan file Input.h dan Input.cpp terpisah.
-inline string inputText(const string& pesan) {
-    string nilai;
-    cout << pesan;
-    getline(cin, nilai);
-    return nilai;
-}
-
-inline int inputInt(const string& pesan, int minimum = 0) {
-    int nilai;
-    while (true) {
-        cout << pesan;
-        if (cin >> nilai && nilai >= minimum) {
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return nilai;
-        }
-        cout << "Input tidak valid. Masukkan angka minimal " << minimum << ".\n";
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    }
-}
-
-
-struct Parent {
+// Info element parent berupa tipe bentukan
+struct Area {
     string idArea;
     string namaArea;
     string lokasi;
     int kapasitas;
     int tarifPerJam;
-    Parent* next;
 };
 
-extern Parent* parentHead;
+typedef Area infotypeParent;
+typedef struct elmParent *adrParent;
 
-Parent* findParent(const string& id);
-void insertParent();
-void deleteParent();
-void showAllParent();
+struct elmParent {
+    infotypeParent info;
+    adrParent next;
+};
+
+struct ListParent {
+    adrParent first;
+};
+
+void createListParent(ListParent &L);
+adrParent allocateParent(infotypeParent x);
+void insertLastParent(ListParent &L, adrParent P);      // a
+void deleteParent(ListParent &L, adrParent P);          // d
+adrParent findParent(ListParent L, string idArea);      // g
+void printParent(adrParent P);
+void showAllParent(ListParent L);                       // j
 
 #endif
