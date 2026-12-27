@@ -1,424 +1,227 @@
 #include "Relation.h"
-#include <iostream>
-using namespace std;
 
-Relation* relationHead = NULL;
-
-Relation* findRelation(const string& id) {
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->idTransaksi == id) return r;
-        r = r->next;
-    }
-    return NULL;
+void createListRelation(ListRelation &L) {
+    L.first = NULL;
 }
 
-bool pasanganSudahAda(Parent* p, Child* c) {
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->parent == p && r->child == c) return true;
-        r = r->next;
-    }
-    return false;
+adrRelation allocateRelation(infotypeRelation x, adrParent P, adrChild C) {
+    adrRelation R = new elmRelation;
+    R->info = x;
+    R->parent = P;
+    R->child = C;
+    R->next = NULL;
+    return R;
 }
 
-void insertRelation() {
-    cout << "\n--- TAMBAH TRANSAKSI PARKIR ---\n";
-    string id = inputText("ID transaksi: ");
-    if (id.empty() || findRelation(id) != NULL) {
-        cout << "ID transaksi kosong atau sudah digunakan.\n";
-        return;
-    }
-
-    Parent* p = findParent(inputText("ID area: "));
-    if (p == NULL) {
-        cout << "Area tidak ditemukan.\n";
-        return;
-    }
-
-    Child* c = findChild(inputText("Nomor plat kendaraan: "));
-    if (c == NULL) {
-        cout << "Kendaraan tidak ditemukan.\n";
-        return;
-    }
-
-    if (pasanganSudahAda(p, c)) {
-        cout << "Pasangan area dan kendaraan tersebut sudah tercatat.\n";
-        return;
-    }
-
-    Relation* r = new Relation;
-    r->idTransaksi = id;
-    r->tanggal = inputText("Tanggal (DD-MM-YYYY): ");
-    r->jamMasuk = inputText("Jam masuk: ");
-    r->jamKeluar = inputText("Jam keluar (isi '-' jika belum keluar): ");
-    r->durasi = inputInt("Durasi parkir (jam): ", 0);
-    r->totalBiaya = inputInt("Total biaya: ", 0);
-    r->status = inputText("Status (Berlangsung/Selesai): ");
-    r->parent = p;
-    r->child = c;
-    r->next = relationHead;
-    relationHead = r;
-
-    cout << "Transaksi berhasil ditambahkan.\n";
+void insertFirstRelation(ListRelation &L, adrRelation R) {
+    R->next = L.first;
+    L.first = R;
 }
 
-void deleteRelationByParent(Parent* target) {
-    Relation* current = relationHead;
-    Relation* previous = NULL;
-    while (current != NULL) {
-        if (current->parent == target) {
-            Relation* hapus = current;
-            current = current->next;
-            if (previous == NULL) relationHead = current;
-            else previous->next = current;
-            delete hapus;
-        } else {
-            previous = current;
-            current = current->next;
-        }
-    }
-}
-
-void deleteRelationByChild(Child* target) {
-    Relation* current = relationHead;
-    Relation* previous = NULL;
-    while (current != NULL) {
-        if (current->child == target) {
-            Relation* hapus = current;
-            current = current->next;
-            if (previous == NULL) relationHead = current;
-            else previous->next = current;
-            delete hapus;
-        } else {
-            previous = current;
-            current = current->next;
-        }
-    }
-}
-
-void deleteRelation() {
-    string id = inputText("ID transaksi yang dihapus: ");
-    Relation* current = relationHead;
-    Relation* previous = NULL;
-    while (current != NULL && current->idTransaksi != id) {
-        previous = current;
-        current = current->next;
-    }
-    if (current == NULL) {
-        cout << "Transaksi tidak ditemukan.\n";
-        return;
-    }
-    if (previous == NULL) relationHead = current->next;
-    else previous->next = current->next;
-    delete current;
-    cout << "Transaksi berhasil dihapus.\n";
-}
-
-void checkRelation() {
-    Parent* p = findParent(inputText("ID area: "));
-    Child* c = findChild(inputText("Nomor plat: "));
-    if (p == NULL || c == NULL) {
-        cout << "Area atau kendaraan tidak ditemukan.\n";
-    } else if (pasanganSudahAda(p, c)) {
-        cout << "Area dan kendaraan memiliki relasi.\n";
+void deleteRelation(ListRelation &L, adrRelation R) {
+    if (L.first == R) {
+        L.first = R->next;
     } else {
-        cout << "Area dan kendaraan belum memiliki relasi.\n";
+        adrRelation Q = L.first;
+        while (Q->next != R) {
+            Q = Q->next;
+        }
+        Q->next = R->next;
+    }
+    delete R;
+}
+
+void deleteRelationByParent(ListRelation &L, adrParent P) {
+    adrRelation R = L.first;
+    while (R != NULL) {
+        adrRelation berikut = R->next;   // simpan sebelum R dihapus
+        if (R->parent == P) {
+            deleteRelation(L, R);
+        }
+        R = berikut;
     }
 }
 
-void showAllRelation() {
-    cout << "\n--- DAFTAR TRANSAKSI / RELATION ---\n";
-    if (relationHead == NULL) {
-        cout << "Belum ada transaksi.\n";
-        return;
-    }
-    Relation* r = relationHead;
-    while (r != NULL) {
-        cout << r->idTransaksi << " | Area: " << r->parent->idArea
-             << " - " << r->parent->namaArea
-             << " | Kendaraan: " << r->child->nomorPlat
-             << " | Tanggal: " << r->tanggal
-             << " | Masuk: " << r->jamMasuk
-             << " | Keluar: " << r->jamKeluar
-             << " | Durasi: " << r->durasi << " jam"
-             << " | Biaya: " << r->totalBiaya
-             << " | Status: " << r->status << '\n';
-        r = r->next;
+void deleteRelationByChild(ListRelation &L, adrChild C) {
+    adrRelation R = L.first;
+    while (R != NULL) {
+        adrRelation berikut = R->next;
+        if (R->child == C) {
+            deleteRelation(L, R);
+        }
+        R = berikut;
     }
 }
 
-void showChildByParent() {
-    Parent* p = findParent(inputText("ID area: "));
-    if (p == NULL) {
-        cout << "Area tidak ditemukan.\n";
-        return;
+adrRelation findRelationById(ListRelation L, string idTransaksi) {
+    adrRelation R = L.first;
+    while (R != NULL && R->info.idTransaksi != idTransaksi) {
+        R = R->next;
     }
-    cout << "\nKendaraan yang berelasi dengan " << p->namaArea << ":\n";
+    return R;
+}
+
+adrRelation findRelation(ListRelation L, adrParent P, adrChild C) {
+    adrRelation R = L.first;
+    while (R != NULL && !(R->parent == P && R->child == C)) {
+        R = R->next;
+    }
+    return R;
+}
+
+void printRelation(adrRelation R) {
+    cout << "     TRX " << R->info.idTransaksi << " | " << R->info.tanggal
+         << " | " << R->info.jamMasuk << " - " << R->info.jamKeluar
+         << " | " << R->info.durasi << " jam | Rp" << R->info.totalBiaya
+         << " | " << R->info.status << endl;
+}
+
+void showChildOfParent(ListRelation L, adrParent P) {
     bool ada = false;
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->parent == p) {
-            cout << "- " << r->child->nomorPlat << " | "
-                 << r->child->namaPemilik << " | Transaksi: "
-                 << r->idTransaksi << " | Status: " << r->status << '\n';
+    for (adrRelation R = L.first; R != NULL; R = R->next) {
+        if (R->parent == P) {
+            cout << "  -> ";
+            printChild(R->child);
             ada = true;
         }
-        r = r->next;
     }
-    if (!ada) cout << "Belum ada kendaraan yang berelasi.\n";
+    if (!ada) {
+        cout << "  Belum ada kendaraan." << endl;
+    }
 }
 
-void showParentByChild() {
-    Child* c = findChild(inputText("Nomor plat: "));
-    if (c == NULL) {
-        cout << "Kendaraan tidak ditemukan.\n";
-        return;
-    }
-    cout << "\nArea yang berelasi dengan kendaraan " << c->nomorPlat << ":\n";
+void showParentOfChild(ListRelation L, adrChild C) {
     bool ada = false;
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->child == c) {
-            cout << "- " << r->parent->idArea << " | "
-                 << r->parent->namaArea << " | Transaksi: "
-                 << r->idTransaksi << " | Status: " << r->status << '\n';
+    for (adrRelation R = L.first; R != NULL; R = R->next) {
+        if (R->child == C) {
+            cout << "  -> ";
+            printParent(R->parent);
             ada = true;
         }
-        r = r->next;
     }
-    if (!ada) cout << "Kendaraan belum memiliki relasi.\n";
+    if (!ada) {
+        cout << "  Belum ada area." << endl;
+    }
 }
 
-void showAllParentWithRelations() {
-    cout << "\n--- SEMUA AREA BESERTA KENDARAAN DAN TRANSAKSI ---\n";
-    Parent* p = parentHead;
-    if (p == NULL) {
-        cout << "Belum ada data area.\n";
-        return;
+void showParentWithChild(ListParent LP, ListRelation LR) {
+    if (LP.first == NULL) {
+        cout << "Belum ada data area." << endl;
     }
-    while (p != NULL) {
-        cout << "\n[" << p->idArea << "] " << p->namaArea
-             << " | Kapasitas: " << p->kapasitas << '\n';
-        bool ada = false;
-        Relation* r = relationHead;
-        while (r != NULL) {
-            if (r->parent == p) {
-                cout << "  -> " << r->child->nomorPlat << " ("
-                     << r->child->namaPemilik << ") | TRX: "
-                     << r->idTransaksi << " | " << r->tanggal
-                     << " | " << r->status << " | Rp" << r->totalBiaya << '\n';
-                ada = true;
+    for (adrParent P = LP.first; P != NULL; P = P->next) {
+        printParent(P);
+        for (adrRelation R = LR.first; R != NULL; R = R->next) {
+            if (R->parent == P) {
+                cout << "  -> ";
+                printChild(R->child);
+                printRelation(R);
             }
-            r = r->next;
         }
-        if (!ada) cout << "  Belum memiliki transaksi.\n";
-        p = p->next;
+        if (countChildOfParent(LR, P) == 0) {
+            cout << "  Belum ada kendaraan." << endl;
+        }
     }
 }
 
-void showAllChildWithRelations() {
-    cout << "\n--- SEMUA KENDARAAN BESERTA AREA DAN TRANSAKSI ---\n";
-    Child* c = childHead;
-    if (c == NULL) {
-        cout << "Belum ada data kendaraan.\n";
-        return;
+void showChildWithParent(ListChild LC, ListRelation LR) {
+    if (LC.first == NULL) {
+        cout << "Belum ada data kendaraan." << endl;
     }
-    while (c != NULL) {
-        cout << "\n[" << c->nomorPlat << "] " << c->namaPemilik
-             << " | " << c->jenisKendaraan << '\n';
-        bool ada = false;
-        Relation* r = relationHead;
-        while (r != NULL) {
-            if (r->child == c) {
-                cout << "  -> " << r->parent->idArea << " ("
-                     << r->parent->namaArea << ") | TRX: "
-                     << r->idTransaksi << " | " << r->tanggal
-                     << " | " << r->status << " | Rp" << r->totalBiaya << '\n';
-                ada = true;
+    for (adrChild C = LC.first; C != NULL; C = C->next) {
+        printChild(C);
+        for (adrRelation R = LR.first; R != NULL; R = R->next) {
+            if (R->child == C) {
+                cout << "  -> ";
+                printParent(R->parent);
+                printRelation(R);
             }
-            r = r->next;
         }
-        if (!ada) cout << "  Belum memiliki transaksi.\n";
-        c = c->next;
+        if (countParentOfChild(LR, C) == 0) {
+            cout << "  Belum ada area." << endl;
+        }
     }
 }
 
-void countChildByParent() {
-    Parent* p = findParent(inputText("ID area: "));
-    if (p == NULL) {
-        cout << "Area tidak ditemukan.\n";
-        return;
-    }
+// Pasangan area-kendaraan unik, jadi jumlah relasi = jumlah child
+int countChildOfParent(ListRelation L, adrParent P) {
     int jumlah = 0;
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->parent == p) jumlah++;
-        r = r->next;
+    for (adrRelation R = L.first; R != NULL; R = R->next) {
+        if (R->parent == P) {
+            jumlah++;
+        }
     }
-    cout << "Jumlah kendaraan yang berelasi dengan " << p->namaArea
-         << " adalah " << jumlah << ".\n";
+    return jumlah;
 }
 
-
-// ============================================================
-// PROGRESS 3
-// Fitur q: menghitung jumlah Parent unik yang berelasi dengan Child.
-// ============================================================
-void countParentByChild() {
-    Child* c = findChild(inputText("Nomor plat kendaraan: "));
-    if (c == NULL) {
-        cout << "Kendaraan tidak ditemukan.\n";
-        return;
-    }
-
+int countParentOfChild(ListRelation L, adrChild C) {
     int jumlah = 0;
-    Relation* r = relationHead;
-    while (r != NULL) {
-        if (r->child == c) {
-            bool sudahDihitung = false;
-            Relation* cek = relationHead;
-            while (cek != r) {
-                if (cek->child == c && cek->parent == r->parent) {
-                    sudahDihitung = true;
-                    break;
-                }
-                cek = cek->next;
-            }
-            if (!sudahDihitung) jumlah++;
+    for (adrRelation R = L.first; R != NULL; R = R->next) {
+        if (R->child == C) {
+            jumlah++;
         }
-        r = r->next;
     }
-
-    cout << "Jumlah area parkir unik yang berelasi dengan kendaraan "
-         << c->nomorPlat << " adalah " << jumlah << ".\n";
+    return jumlah;
 }
 
-// ============================================================
-// PROGRESS 3
-// Fitur r: menghitung Child yang tidak memiliki Parent/Relation.
-// ============================================================
-void countChildWithoutParent() {
+int countChildWithoutParent(ListChild LC, ListRelation LR) {
     int jumlah = 0;
-    Child* c = childHead;
-
-    while (c != NULL) {
-        bool memilikiParent = false;
-        Relation* r = relationHead;
-        while (r != NULL) {
-            if (r->child == c) {
-                memilikiParent = true;
-                break;
-            }
-            r = r->next;
+    for (adrChild C = LC.first; C != NULL; C = C->next) {
+        if (countParentOfChild(LR, C) == 0) {
+            jumlah++;
         }
-        if (!memilikiParent) jumlah++;
-        c = c->next;
     }
-
-    cout << "Jumlah kendaraan yang tidak memiliki Parent/relasi: "
-         << jumlah << ".\n";
+    return jumlah;
 }
 
-// ============================================================
-// PROGRESS 3
-// Fitur s: menghitung Parent yang tidak memiliki Child/Relation.
-// ============================================================
-void countParentWithoutChild() {
+int countParentWithoutChild(ListParent LP, ListRelation LR) {
     int jumlah = 0;
-    Parent* p = parentHead;
-
-    while (p != NULL) {
-        bool memilikiChild = false;
-        Relation* r = relationHead;
-        while (r != NULL) {
-            if (r->parent == p) {
-                memilikiChild = true;
-                break;
-            }
-            r = r->next;
+    for (adrParent P = LP.first; P != NULL; P = P->next) {
+        if (countChildOfParent(LR, P) == 0) {
+            jumlah++;
         }
-        if (!memilikiChild) jumlah++;
-        p = p->next;
     }
-
-    cout << "Jumlah area parkir yang tidak memiliki Child/relasi: "
-         << jumlah << ".\n";
+    return jumlah;
 }
 
-// ============================================================
-// PROGRESS 3
-// Fitur t: mengubah pointer Child atau Parent pada Relation terpilih.
-// Struktur list dan implementasi fitur Progress 2 tetap dipertahankan.
-// ============================================================
-void editRelation() {
-    cout << "\n--- EDIT RELASI / TRANSAKSI ---\n";
-    string id = inputText("ID transaksi yang akan diedit: ");
-    Relation* target = findRelation(id);
-
-    if (target == NULL) {
-        cout << "Transaksi tidak ditemukan.\n";
-        return;
+// Hanya transaksi Berlangsung yang menempati tempat parkir
+int countKendaraanParkir(ListRelation L, adrParent P) {
+    int jumlah = 0;
+    for (adrRelation R = L.first; R != NULL; R = R->next) {
+        if (R->parent == P && R->info.status == "Berlangsung") {
+            jumlah++;
+        }
     }
-
-    cout << "Transaksi ditemukan: " << target->idTransaksi
-         << " | Area: " << target->parent->idArea
-         << " | Kendaraan: " << target->child->nomorPlat << '\n';
-    cout << "1. Ganti Child (kendaraan) pada transaksi\n";
-    cout << "2. Ganti Parent (area parkir) pada transaksi\n";
-    int pilihan = inputInt("Pilih jenis perubahan: ", 1);
-    if (pilihan != 1 && pilihan != 2) {
-        cout << "Pilihan tidak valid.\n";
-        return;
-    }
-
-    if (pilihan == 1) {
-        Child* baru = findChild(inputText("Nomor plat kendaraan pengganti: "));
-        if (baru == NULL) {
-            cout << "Kendaraan pengganti tidak ditemukan.\n";
-            return;
-        }
-
-        // Pertahankan aturan Progress 2: satu pasangan area-kendaraan
-        // hanya dicatat satu kali. Abaikan transaksi yang sedang diedit.
-        Relation* cek = relationHead;
-        while (cek != NULL) {
-            if (cek != target && cek->parent == target->parent && cek->child == baru) {
-                cout << "Pasangan area dan kendaraan tersebut sudah tercatat pada transaksi lain.\n";
-                return;
-            }
-            cek = cek->next;
-        }
-
-        target->child = baru;
-        cout << "Child pada transaksi berhasil diganti.\n";
-    } else {
-        Parent* baru = findParent(inputText("ID area parkir pengganti: "));
-        if (baru == NULL) {
-            cout << "Area parkir pengganti tidak ditemukan.\n";
-            return;
-        }
-
-        // Pertahankan aturan Progress 2: satu pasangan area-kendaraan
-        // hanya dicatat satu kali. Abaikan transaksi yang sedang diedit.
-        Relation* cek = relationHead;
-        while (cek != NULL) {
-            if (cek != target && cek->parent == baru && cek->child == target->child) {
-                cout << "Pasangan area dan kendaraan tersebut sudah tercatat pada transaksi lain.\n";
-                return;
-            }
-            cek = cek->next;
-        }
-
-        target->parent = baru;
-        cout << "Parent pada transaksi berhasil diganti.\n";
-    }
+    return jumlah;
 }
 
-void cleanupRelations() {
-    while (relationHead != NULL) {
-        Relation* hapus = relationHead;
-        relationHead = relationHead->next;
-        delete hapus;
+bool isAreaPenuh(ListRelation L, adrParent P) {
+    return countKendaraanParkir(L, P) >= P->info.kapasitas;
+}
+
+long long hitungBiaya(int durasi, adrParent P) {
+    return static_cast<long long>(durasi) * P->info.tarifPerJam;
+}
+
+// Mengganti child dari parent tertentu
+bool editChildOfParent(ListRelation &L, adrParent P, adrChild lama, adrChild baru) {
+    adrRelation R = findRelation(L, P, lama);
+    if (R == NULL || findRelation(L, P, baru) != NULL) {
+        return false;
     }
+    R->child = baru;
+    return true;
+}
+
+// Mengganti parent dari child tertentu
+bool editParentOfChild(ListRelation &L, adrChild C, adrParent lama, adrParent baru) {
+    adrRelation R = findRelation(L, lama, C);
+    if (R == NULL || findRelation(L, baru, C) != NULL) {
+        return false;
+    }
+    if (R->info.status == "Berlangsung" && isAreaPenuh(L, baru)) {
+        return false;
+    }
+    R->parent = baru;
+    R->info.totalBiaya = hitungBiaya(R->info.durasi, baru);  // ikut tarif baru
+    return true;
 }
