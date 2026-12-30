@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPark Nexus</title>
+<style>
+body{margin:0}
+a{color:#8a5a00}a:hover{color:#5c3c00}
+.d{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.02em}
+h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:26px}
+.card{background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 24px rgba(23,28,38,.08)}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#4b5263}
+.f input{height:46px;box-sizing:border-box;border:2px solid #7d8597;border-radius:12px;padding:0 14px;font-size:15px;color:#171c26;width:100%;background:#fafbfc}
+.f input:focus{outline:3px solid #ffc933;border-color:#171c26}
+.b{min-height:48px;border:0;border-radius:12px;background:#ffc933;color:#171c26;font-size:16px;font-weight:700;padding:0 18px;cursor:pointer}
+.b:hover{background:#ffd966}
+.x{min-height:44px;border:0;border-radius:10px;background:#fde8e6;color:#9f1c10;font-weight:700;padding:0 14px;cursor:pointer}
+.c{min-height:44px;border:2px solid #7d8597;border-radius:12px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer}
+.plate{display:inline-block;background:#171c26;color:#fff;border:3px solid #fff;outline:2px solid #171c26;border-radius:8px;padding:2px 12px;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.08em}
+
+button,input{font-family:Inter,system-ui,sans-serif}
+@media (min-width:900px){#app>div{height:100vh;flex-wrap:nowrap!important}#app aside{flex:0 0 290px!important;overflow-y:auto}#app main{overflow-y:auto}#app main>*{flex-shrink:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #eef0f4; color: #171c26; font-family: Inter, system-ui, sans-serif">
+  <aside style="flex: 1 1 290px; max-width: 100%; background: #171c26; color: #fff; padding: 24px 18px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div class="d" style="width: 52px; height: 52px; border-radius: 14px; background: #ffc933; color: #171c26; display: flex; align-items: center; justify-content: center; font-size: 36px">P</div>
+      <h1 class="d" style="margin: 0; font-size: 28px; line-height: 1">SmartPark<br><span style="color: #ffc933">Nexus</span></h1>
+    </div>
+    <nav style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: #ffc933">{{ g.name }}</span><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ g.items }}" as="t" hint-placeholder-count="2"><button type="button" class="c" style="text-align: left; padding: 6px 8px; font-size: 12px; border-color: transparent; background: {{ t.bg }}; color: {{ t.fg }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div></div></sc-for>
+    </nav>
+    <div aria-hidden="true" style="height: 10px; border-radius: 4px; background: repeating-linear-gradient(135deg, #ffc933 0 12px, #171c26 12px 24px)"></div>
+  </aside>
+
+  <main style="flex: 999 1 640px; min-width: 0; padding: 26px 26px 100px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 14px">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><div style="flex: 1 1 170px; border-radius: 18px; padding: 16px 20px; background: {{ s.bg }}; color: {{ s.fg }}"><div style="font-size: 13px; font-weight: 700">{{ s.label }}</div><div class="d" style="font-size: 38px">{{ s.value }}</div></div></sc-for>
+    </div>
+    <sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 10; box-shadow: 0 8px 30px rgba(23,28,38,.35); padding: 16px 20px; border-radius: 12px; background: {{ msgBg }}; color: {{ msgFg }}; font-weight: 700">{{ msg }}</div></sc-if>
+
+<h2 style="font-size: 32px">{{ title }}</h2>
+<sc-if value="{{ m1 }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 440px; display: flex; flex-direction: column"><section class="card" style="flex: 1 1 260px; max-width: 340px">
+          
+          <label class="f">ID area<input value="{{ v.aId }}" onChange="{{ on.aId }}"></label>
+          <label class="f">Nama area<input value="{{ v.aNama }}" onChange="{{ on.aNama }}"></label>
+          <label class="f">Lokasi<input value="{{ v.aLok }}" onChange="{{ on.aLok }}"></label>
+          <label class="f">Kapasitas<input inputmode="numeric" value="{{ v.aKap }}" onChange="{{ on.aKap }}"></label>
+          <label class="f">Tarif mobil per jam (Rp)<input inputmode="numeric" value="{{ v.aMobil }}" onChange="{{ on.aMobil }}"></label>
+          <label class="f">Tarif motor per jam (Rp)<input inputmode="numeric" value="{{ v.aMotor }}" onChange="{{ on.aMotor }}"></label>
+          <button type="button" class="b" onClick="{{ addArea }}">Tambah area</button>
+        </section></div>
+</sc-if>
+<sc-if value="{{ m2 }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 440px; display: flex; flex-direction: column"><section class="card" style="flex: 1 1 260px; max-width: 340px">
+          
+          <label class="f">Nomor plat<input value="{{ v.kPlat }}" onChange="{{ on.kPlat }}"></label>
+          <div class="f">Jenis kendaraan<div style="display: flex; gap: 8px"><sc-for list="{{ jenisOpts }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="flex: 1; background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+          <label class="f">Merek<input value="{{ v.kMerek }}" onChange="{{ on.kMerek }}"></label>
+          <label class="f">Jam masuk<input value="{{ v.kMasuk }}" onChange="{{ on.kMasuk }}"></label>
+          <label class="f">Jam keluar (- jika belum)<input value="{{ v.kKeluar }}" onChange="{{ on.kKeluar }}"></label>
+          <button type="button" class="b" onClick="{{ addKend }}">Tambah kendaraan</button>
+        </section></div>
+</sc-if>
+<sc-if value="{{ m3 }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 440px; display: flex; flex-direction: column"><section class="card" style="flex: 1 1 280px; max-width: 380px">
+          
+          <label class="f">ID transaksi<input value="{{ v.tId }}" onChange="{{ on.tId }}"></label>
+          <div class="f">Area<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ tArea }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+          <div class="f">Kendaraan<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ tKend }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+          <label class="f">Tanggal (DD-MM-YYYY)<input value="{{ v.tTgl }}" onChange="{{ on.tTgl }}"></label>
+          <label class="f">Durasi (jam)<input inputmode="numeric" value="{{ v.tDur }}" onChange="{{ on.tDur }}"></label>
+          <div class="f">Status<div style="display: flex; gap: 8px"><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="flex: 1; background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+          <div style="background: #171c26; color: #ffc933; border-radius: 14px; padding: 14px 18px"><div style="font-size: 12px; font-weight: 700; color: #fff">TOTAL BIAYA</div><div class="d" style="font-size: 38px">{{ preview }}</div></div>
+          <button type="button" class="b" onClick="{{ addTrx }}">Simpan transaksi</button>
+        </section></div>
+</sc-if>
+<sc-if value="{{ needArea }}" hint-placeholder-val="{{ false }}">
+<div class="card"><div class="f">Pilih area<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ pArea }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ needKend }}" hint-placeholder-val="{{ false }}">
+<div class="card"><div class="f">Pilih kendaraan<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ pKend }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ emptyText }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="align-items: center; padding: 40px"><span class="d" style="font-size: 26px">{{ emptyText }}</span></div>
+</sc-if>
+<sc-if value="{{ showCount }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px"><sc-for list="{{ counts }}" as="n" hint-placeholder-count="1"><div class="card" style="flex: 1 1 200px"><b>{{ n.label }}</b><span class="d" style="font-size: 56px">{{ n.value }}</span></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ showArea }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ areas }}" as="a" hint-placeholder-count="1"><article class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
+              <div><h2>{{ a.id }} · {{ a.nama }}</h2><span style="color: #4b5263">{{ a.lok }} · terisi {{ a.isi }}</span></div>
+              <sc-if value="{{ delArea }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="x" onClick="{{ a.del }}">Hapus area ini</button>
+</sc-if>
+
+            </div>
+            <div style="background: #2b3242; border-radius: 16px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px">
+              <sc-for list="{{ a.slots }}" as="s" hint-placeholder-count="6"><div style="height: 76px; border: 2px dashed {{ s.line }}; border-radius: 10px; background: {{ s.bg }}; color: {{ s.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; text-align: center"><span class="d" style="font-size: 18px">{{ s.top }}</span><span>{{ s.bottom }}</span></div></sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 700">
+              <span style="background: #fff3cc; border-radius: 8px; padding: 8px 12px">Mobil {{ a.mobil }}/jam</span>
+              <span style="background: #dbe8ff; border-radius: 8px; padding: 8px 12px">Motor {{ a.motor }}/jam</span>
+              <span style="background: #eef0f4; border-radius: 8px; padding: 8px 12px">Total transaksi (p): {{ a.trx }}</span>
+            </div>
+          </article></sc-for>
+</sc-if>
+<sc-if value="{{ showKend }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px">
+            <sc-for list="{{ kends }}" as="k" hint-placeholder-count="2"><article class="card" style="border-top: 8px solid {{ k.color }}">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                <span style="font-size: 12px; font-weight: 700; border-radius: 20px; padding: 6px 12px; background: {{ k.soft }}; color: {{ k.color }}">{{ k.status }}</span>
+                <sc-if value="{{ k.isMobil }}" hint-placeholder-val="{{ true }}"><svg width="44" height="28" viewBox="0 0 44 28" role="img" aria-label="Mobil" fill="none" stroke="#171c26" stroke-width="2.5"><path d="M3 20v-6l6-2 6-8h13l7 8 6 2v6H3z"></path><circle cx="12" cy="21" r="4" fill="#fff"></circle><circle cx="32" cy="21" r="4" fill="#fff"></circle></svg></sc-if>
+                <sc-if value="{{ k.isMotor }}" hint-placeholder-val="{{ false }}"><svg width="44" height="28" viewBox="0 0 44 28" role="img" aria-label="Motor" fill="none" stroke="#171c26" stroke-width="2.5"><circle cx="9" cy="20" r="6"></circle><circle cx="35" cy="20" r="6"></circle><path d="M9 20l9-9h10l7 9M18 11l5 9h6M26 5h5l2 7"></path></svg></sc-if>
+              </div>
+              <div><span class="plate">{{ k.plat }}</span></div>
+              <div style="font-size: 14px; font-weight: 700">{{ k.jenis }} · {{ k.merek }}</div>
+              <div style="font-size: 14px; color: #4b5263">Masuk {{ k.masuk }} · Keluar {{ k.keluar }}<br>Jumlah area (q): {{ k.n }}</div>
+              <sc-if value="{{ delKend }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="x" onClick="{{ k.del }}">Hapus kendaraan ini</button>
+</sc-if>
+
+            </article></sc-for>
+          </div>
+</sc-if>
+<sc-if value="{{ showTrx }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ trxs }}" as="r" hint-placeholder-count="2"><article style="display: flex; flex-wrap: wrap; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 24px rgba(23,28,38,.08)">
+            <div style="flex: 1 1 260px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span class="d" style="font-size: 24px">TRX {{ r.id }}</span><span style="font-size: 12px; font-weight: 700; border-radius: 20px; padding: 6px 12px; background: {{ r.soft }}; color: {{ r.color }}">{{ r.status }}</span></div>
+              <div><span class="plate">{{ r.plat }}</span></div>
+              <div style="font-size: 14px; color: #4b5263">Area {{ r.area }} · {{ r.tgl }} · {{ r.dur }} jam</div>
+            </div>
+            <div style="flex: 0 1 200px; border-left: 3px dashed #c6ccd8; background: #fff8e1; padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px"><span class="d" style="font-size: 30px">{{ r.biaya }}</span><sc-if value="{{ delTrx }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="x" onClick="{{ r.del }}">Hapus transaksi ini</button>
+</sc-if>
+</div>
+          </article></sc-for>
+</sc-if>
+<sc-if value="{{ m14 }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="flex: 1 1 300px">
+          <sc-for list="{{ byArea }}" as="g" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px; border-left: 6px solid #ffc933; padding-left: 12px"><b>{{ g.title }}</b><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="1"><span style="font-size: 14px">{{ i.text }}</span></sc-for></div></sc-for>
+        </section>
+</sc-if>
+<sc-if value="{{ m15 }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="flex: 1 1 300px">
+          <sc-for list="{{ byKend }}" as="g" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px; border-left: 6px solid #3b6fe0; padding-left: 12px"><b>{{ g.title }}</b><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="1"><span style="font-size: 14px">{{ i.text }}</span></sc-for></div></sc-for>
+        </section>
+</sc-if>
+<sc-if value="{{ m9 }}" hint-placeholder-val="{{ false }}">
+<section class="card"><div class="f">Area<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ eArea }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<div class="f">Kendaraan<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ eKend }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<button type="button" class="b" onClick="{{ cek }}">Cek relasi</button></section>
+</sc-if>
+<sc-if value="{{ m20 }}" hint-placeholder-val="{{ false }}">
+<section class="card"><div class="f">Transaksi yang diubah<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ eTrx }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<div class="f">Kendaraan baru (ganti child)<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ eKend }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<button type="button" class="b" onClick="{{ gantiKend }}">Ganti kendaraan</button><div class="f">Area baru (ganti parent)<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ eArea }}" as="o" hint-placeholder-count="2"><button type="button" class="c" style="background: {{ o.bg }}; color: {{ o.fg }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<button type="button" class="b" onClick="{{ gantiArea }}">Ganti area</button></section><sc-for list="{{ allTrx }}" as="r" hint-placeholder-count="2"><article style="display: flex; flex-wrap: wrap; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 24px rgba(23,28,38,.08)">
+            <div style="flex: 1 1 260px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span class="d" style="font-size: 24px">TRX {{ r.id }}</span><span style="font-size: 12px; font-weight: 700; border-radius: 20px; padding: 6px 12px; background: {{ r.soft }}; color: {{ r.color }}">{{ r.status }}</span></div>
+              <div><span class="plate">{{ r.plat }}</span></div>
+              <div style="font-size: 14px; color: #4b5263">Area {{ r.area }} · {{ r.tgl }} · {{ r.dur }} jam</div>
+            </div>
+            <div style="flex: 0 1 200px; border-left: 3px dashed #c6ccd8; background: #fff8e1; padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px"><span class="d" style="font-size: 30px">{{ r.biaya }}</span><sc-if value="{{ delTrx }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="x" onClick="{{ r.del }}">Hapus transaksi ini</button>
+</sc-if>
+</div>
+          </article></sc-for>
+</sc-if>
+<sc-if value="{{ m0 }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="max-width: 440px"><span>Keluar dari program menghapus semua data, sama seperti di konsol.</span><button type="button" class="x" onClick="{{ keluar }}">Keluar dan hapus semua data</button></section>
+</sc-if>
+  </main>
+</div>
+</template>
+<script>
+
+class DCLogic { setState(u) { this.state = { ...this.state, ...(typeof u === 'function' ? u(this.state) : u) }; render(); } }
+class Component extends DCLogic {
+  state = { menu: 1, areas: [], kends: [], trxs: [], f: { kJenis: 'Mobil', tStatus: 'Berlangsung' }, msg: '', ok: true };
+  renderVals() {
+    const S = this.state, f = S.f;
+    const say = (msg, ok) => this.setState({ msg, ok: !!ok });
+    const set = (k, val) => this.setState((s) => ({ f: { ...s.f, [k]: val } }));
+    const t = (k) => (f[k] || '').trim();
+    const angka = (k) => t(k).replace(/rp|[.\s]/gi, '');   // terima 5000, 5.000, atau Rp5.000
+    const num = (k, min) => /^\d+$/.test(angka(k)) && Number(angka(k)) >= min;
+    const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
+    const area = (id) => S.areas.find((a) => a.id === id);
+    const kend = (p) => S.kends.find((k) => k.plat === p);
+    const biaya = (dur, a, k) => dur * (k.jenis === 'Mobil' ? a.mobil : a.motor);
+    const parkir = (id) => S.trxs.filter((r) => r.area === id && r.status === 'Berlangsung').length;
+    const penuh = (a) => parkir(a.id) >= a.kap;
+    const pair = (a, p) => S.trxs.find((r) => r.area === a && r.plat === p);
+    const chip = (on) => ({ bg: on ? '#171c26' : '#ffffff', fg: on ? '#ffffff' : '#171c26' });
+    const tone = (st) => st === 'Berlangsung' ? { color: '#1d4fbf', soft: '#dbe8ff' } : st === 'Selesai' ? { color: '#17663a', soft: '#d9f5e3' } : { color: '#4b5263', soft: '#eef0f4' };
+    const slots = (a) => {
+      const used = S.trxs.filter((r) => r.area === a.id && r.status === 'Berlangsung');
+      const n = Math.min(a.kap, 40);
+      const list = Array.from({ length: n }, (_, i) => {
+        const r = used[i];
+        if (!r) return { top: 'P' + (i + 1), bottom: 'Kosong', bg: 'transparent', fg: '#c9d0e0', line: '#8b93a7' };
+        const mobil = kend(r.plat).jenis === 'Mobil';
+        return { top: r.plat, bottom: mobil ? 'Mobil' : 'Motor', bg: mobil ? '#ffc933' : '#9ec1ff', fg: '#171c26', line: '#ffffff' };
+      });
+      if (a.kap > n) list.push({ top: '+' + (a.kap - n), bottom: 'slot lain', bg: 'transparent', fg: '#c9d0e0', line: '#8b93a7' });
+      return list;
+    };
+    const opts = (key, list) => list.map((x) => ({ label: x, ...chip(f[key] === x), pick: () => set(key, x) }));
+    const keys = ['aId','aNama','aLok','aKap','aMobil','aMotor','kPlat','kMerek','kMasuk','kKeluar','tId','tTgl','tDur','qArea','qKend'];
+    const v = {}, on = {};
+    keys.forEach((k) => { v[k] = f[k] || ''; on[k] = (e) => set(k, e.target.value); });
+    const clear = (ks) => { const n = { ...f }; ks.forEach((k) => delete n[k]); return n; };
+
+    const addArea = () => {
+      if (!t('aId') || area(t('aId'))) return say('ID kosong atau sudah digunakan.');
+      if (!t('aNama') || !t('aLok')) return say('Tidak boleh kosong.');
+      if (!num('aKap', 1)) return say('Kapasitas harus angka, minimal 1.');
+      if (!num('aMobil', 0) || !num('aMotor', 0)) return say('Tarif mobil dan motor harus diisi angka, contoh 5000.');
+      this.setState({ areas: [...S.areas, { id: t('aId'), nama: t('aNama'), lok: t('aLok'), kap: +angka('aKap'), mobil: +angka('aMobil'), motor: +angka('aMotor') }], f: clear(['aId','aNama','aLok','aKap','aMobil','aMotor']), msg: 'Area berhasil ditambahkan.', ok: true });
+    };
+    const addKend = () => {
+      if (!t('kPlat') || kend(t('kPlat'))) return say('Nomor plat kosong atau sudah terdaftar.');
+      if (!t('kMerek') || !t('kMasuk') || !t('kKeluar')) return say('Tidak boleh kosong.');
+      this.setState({ kends: [...S.kends, { plat: t('kPlat'), jenis: f.kJenis, merek: t('kMerek'), masuk: t('kMasuk'), keluar: t('kKeluar') }], f: clear(['kPlat','kMerek','kMasuk','kKeluar']), msg: 'Kendaraan berhasil ditambahkan.', ok: true });
+    };
+    const tA = area(f.tArea), tK = kend(f.tKend);
+    const addTrx = () => {
+      if (!t('tId') || S.trxs.some((r) => r.id === t('tId'))) return say('ID kosong atau sudah digunakan.');
+      if (!tA) return say('Area tidak ditemukan.');
+      if (!tK) return say('Kendaraan tidak ditemukan.');
+      if (pair(tA.id, tK.plat)) return say('Pasangan area dan kendaraan sudah tercatat.');
+      if (!t('tTgl') || !num('tDur', 0)) return say('Isi tanggal dan durasi (angka bulat).');
+      if (f.tStatus === 'Berlangsung' && penuh(tA)) return say('Transaksi ditolak: kapasitas area sudah penuh.');
+      const r = { id: t('tId'), area: tA.id, plat: tK.plat, tgl: t('tTgl'), dur: +angka('tDur'), biaya: biaya(+angka('tDur'), tA, tK), status: f.tStatus };
+      this.setState({ trxs: [r, ...S.trxs], f: clear(['tId','tDur','tArea','tKend']), msg: 'Transaksi berhasil ditambahkan.', ok: true });
+    };
+
+    const eR = S.trxs.find((r) => r.id === f.eTrx), eA = area(f.eArea), eK = kend(f.eKend);
+    const replace = (nw, msg) => this.setState({ trxs: S.trxs.map((r) => (r.id === eR.id ? nw : r)), msg, ok: true });
+    const cek = () => {
+      if (!eA || !eK) return say('Pilih area dan kendaraan dulu.');
+      const r = pair(eA.id, eK.plat);
+      say(r ? 'Memiliki relasi: TRX ' + r.id + ', ' + rp(r.biaya) + ', ' + r.status + '.' : 'Tidak memiliki relasi.', r);
+    };
+    const gantiKend = () => {
+      if (!eR || !eK) return say('Pilih transaksi dan kendaraan baru dulu.');
+      if (pair(eR.area, eK.plat)) return say('Gagal: relasi baru sudah ada.');
+      replace({ ...eR, plat: eK.plat, biaya: biaya(eR.dur, area(eR.area), eK) }, 'Child berhasil diganti, total biaya mengikuti tarif kendaraan baru.');
+    };
+    const gantiArea = () => {
+      if (!eR || !eA) return say('Pilih transaksi dan area baru dulu.');
+      if (pair(eA.id, eR.plat)) return say('Gagal: relasi baru sudah ada.');
+      if (eR.status === 'Berlangsung' && penuh(eA)) return say('Gagal: area baru penuh.');
+      replace({ ...eR, area: eA.id, biaya: biaya(eR.dur, eA, kend(eR.plat)) }, 'Parent berhasil diganti, total biaya mengikuti tarif baru.');
+    };
+
+    const m = S.menu;
+    const pa = area(f.pArea), pk = kend(f.pKend);
+    const areaList = m === 7 ? (pa ? [pa] : []) : m === 13 ? S.areas.filter((a) => pk && pair(a.id, pk.plat)) : S.areas;
+    const kendList = m === 8 ? (pk ? [pk] : []) : m === 12 ? S.kends.filter((k) => pa && pair(pa.id, k.plat)) : S.kends;
+    const areas = areaList.map((a) => {
+      const rs = S.trxs.filter((r) => r.area === a.id);
+      return { ...a, slots: slots(a), mobil: rp(a.mobil), motor: rp(a.motor), isi: parkir(a.id) + ' / ' + a.kap, trx: rs.length + ' · ' + rp(rs.reduce((s, r) => s + r.biaya, 0)),
+        del: () => this.setState({ areas: S.areas.filter((x) => x.id !== a.id), trxs: S.trxs.filter((r) => r.area !== a.id), msg: 'Area dan relasinya dihapus.', ok: true }) };
+    });
+    const kends = kendList.map((k) => {
+      const rs = S.trxs.filter((r) => r.plat === k.plat);
+      const status = rs.some((r) => r.status === 'Berlangsung') ? 'Berlangsung' : rs.length ? 'Selesai' : 'Belum ada transaksi';
+      return { ...k, n: rs.length, status, ...tone(status), isMobil: k.jenis === 'Mobil', isMotor: k.jenis === 'Motor',
+        del: () => this.setState({ kends: S.kends.filter((x) => x.plat !== k.plat), trxs: S.trxs.filter((r) => r.plat !== k.plat), msg: 'Kendaraan dan relasinya dihapus.', ok: true }) };
+    });
+    const trxs = S.trxs.map((r) => ({ ...r, ...tone(r.status), biaya: rp(r.biaya), del: () => this.setState({ trxs: S.trxs.filter((x) => x.id !== r.id), msg: 'Transaksi dihapus.', ok: true }) }));
+    const line = (label, r) => ({ text: label + ' — TRX ' + r.id + ', ' + r.dur + ' jam, ' + rp(r.biaya) + ', ' + r.status });
+    const group = (title, rs, fn, empty) => ({ title, items: rs.length ? rs.map(fn) : [{ text: empty }] });
+
+    const menus = [
+      ['TAMBAH', [[1, 'Insert area', 'a'], [2, 'Insert kendaraan', 'b'], [3, 'Insert transaksi', 'c']]],
+      ['HAPUS', [[4, 'Delete area', 'd'], [5, 'Delete kendaraan', 'e'], [6, 'Delete transaksi', 'f']]],
+      ['CARI', [[7, 'Find area', 'g'], [8, 'Find kendaraan', 'h'], [9, 'Cek relasi', 'i']]],
+      ['TAMPILKAN', [[10, 'Show semua area', 'j'], [11, 'Show semua kendaraan', 'k'], [12, 'Kendaraan dari area', 'l'], [13, 'Area dari kendaraan', 'm'], [14, 'Area + kendaraan', 'n'], [15, 'Kendaraan + area', 'o']]],
+      ['HITUNG', [[16, 'Count & total di area', 'p'], [17, 'Count area kendaraan', 'q'], [18, 'Kendaraan tanpa area', 'r'], [19, 'Area tanpa kendaraan', 's']]],
+      ['LAINNYA', [[20, 'Edit relasi', 't'], [0, 'Keluar', '']]]
+    ];
+    const groups = menus.map(([name, list]) => ({ name, items: list.map(([id, label]) => ({ label: id + '. ' + label, bg: m === id ? '#ffc933' : '#242b39', fg: m === id ? '#171c26' : '#ffffff', pick: () => this.setState({ menu: id, msg: '', f: clear(['pArea', 'pKend', 'eArea', 'eKend', 'eTrx']) }) })) }));
+    const cur = menus.flatMap((g) => g[1]).find((x) => x[0] === m);
+    const title = m + '. ' + (cur[2] ? '(' + cur[2] + ') ' : '') + cur[1];
+    const needArea = [7, 12, 16].includes(m), needKend = [8, 13, 17].includes(m);
+    const showArea = [4, 7, 10, 13].includes(m), showKend = [5, 8, 11, 12].includes(m), showTrx = m === 3 || m === 6;
+    let counts = [];
+    if (m === 16 && pa) { const rs = S.trxs.filter((r) => r.area === pa.id); counts = [{ label: 'Jumlah kendaraan', value: rs.length }, { label: 'Total transaksi', value: rs.length }, { label: 'Total biaya', value: rp(rs.reduce((n, r) => n + r.biaya, 0)) }]; }
+    if (m === 17 && pk) counts = [{ label: 'Jumlah area', value: S.trxs.filter((r) => r.plat === pk.plat).length }];
+    if (m === 18) counts = [{ label: 'Kendaraan tanpa area', value: S.kends.filter((k) => !S.trxs.some((r) => r.plat === k.plat)).length }];
+    if (m === 19) counts = [{ label: 'Area tanpa kendaraan', value: S.areas.filter((a) => !S.trxs.some((r) => r.area === a.id)).length }];
+    let emptyText = '';
+    if (needArea && !pa) emptyText = S.areas.length ? 'Pilih area di atas.' : 'Belum ada data area.';
+    else if (needKend && !pk) emptyText = S.kends.length ? 'Pilih kendaraan di atas.' : 'Belum ada data kendaraan.';
+    else if (showArea && !areaList.length) emptyText = m === 13 ? 'Belum ada area.' : 'Belum ada data area.';
+    else if (showKend && !kendList.length) emptyText = m === 12 ? 'Belum ada kendaraan.' : 'Belum ada data kendaraan.';
+    else if (m === 6 && !S.trxs.length) emptyText = 'Belum ada transaksi.';
+    else if (m === 14 && !S.areas.length) emptyText = 'Belum ada data area.';
+    else if (m === 15 && !S.kends.length) emptyText = 'Belum ada data kendaraan.';
+    const keluar = () => this.setState({ menu: 1, areas: [], kends: [], trxs: [], f: { kJenis: 'Mobil', tStatus: 'Berlangsung' }, msg: 'Program selesai. Semua data dihapus.', ok: true });
+    const flags = {}; [0, 1, 2, 3, 9, 14, 15, 20].forEach((n) => { flags['m' + n] = m === n; });
+    const ids = S.areas.map((a) => a.id), plats = S.kends.map((k) => k.plat);
+    return {
+      stats: [
+        { label: 'Area parkir', value: S.areas.length, bg: '#ffc933', fg: '#171c26' },
+        { label: 'Sedang parkir', value: S.trxs.filter((r) => r.status === 'Berlangsung').length, bg: '#2455c3', fg: '#ffffff' },
+        { label: 'Tanpa area (r)', value: S.kends.filter((k) => !S.trxs.some((r) => r.plat === k.plat)).length, bg: '#ffffff', fg: '#171c26' },
+        { label: 'Area kosong (s)', value: S.areas.filter((a) => !S.trxs.some((r) => r.area === a.id)).length, bg: '#ffffff', fg: '#171c26' },
+        { label: 'Total biaya', value: rp(S.trxs.reduce((n, r) => n + r.biaya, 0)), bg: '#171c26', fg: '#ffc933' }
+      ],
+      v, on, groups, title, ...flags, needArea, needKend, showArea, showKend, showTrx, showCount: counts.length > 0, counts, emptyText, keluar,
+      delArea: m === 4, delKend: m === 5, delTrx: m === 6, pArea: opts('pArea', ids), pKend: opts('pKend', plats), allTrx: trxs, areas, kends, trxs, addArea, addKend, addTrx, cek, gantiKend, gantiArea,
+      hasMsg: !!S.msg, msg: S.msg, msgBg: S.ok ? '#dcfce7' : '#fee2e2', msgFg: S.ok ? '#14532d' : '#7f1d1d',
+      jenisOpts: opts('kJenis', ['Mobil','Motor']), statusOpts: opts('tStatus', ['Berlangsung','Selesai']),
+      tArea: opts('tArea', ids), tKend: opts('tKend', plats), eTrx: opts('eTrx', S.trxs.map((r) => r.id)), eArea: opts('eArea', ids), eKend: opts('eKend', plats),
+      preview: tA && tK && num('tDur', 0) ? rp(biaya(+angka('tDur'), tA, tK)) : '-',
+      byArea: S.areas.map((a) => group(a.id + ' · ' + a.nama, S.trxs.filter((r) => r.area === a.id), (r) => line(r.plat, r), 'Belum ada kendaraan.')),
+      byKend: S.kends.map((k) => group(k.plat + ' · ' + k.jenis, S.trxs.filter((r) => r.plat === k.plat), (r) => line(r.area, r), 'Belum ada area.'))
+    };
+  }
+}
+const app = new Component(), root = document.getElementById('app'), tpl = document.getElementById('tpl');
+const get = (scope, path) => path.split('.').reduce((o, k) => o == null ? o : o[k], scope);
+const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g, WHOLE = /^\{\{\s*([\w.$]+)\s*\}\}$/;
+const fill = (str, scope) => str.replace(HOLE, (_, p) => { const v = get(scope, p); return v == null ? '' : v; });
+function build(node, scope, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(fill(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  const attr = (n) => get(scope, node.getAttribute(n).match(WHOLE)[1]);
+  if (node.localName === 'sc-if') { if (attr('value')) node.childNodes.forEach((c) => build(c, scope, out)); return; }
+  if (node.localName === 'sc-for') { const name = node.getAttribute('as'); (attr('list') || []).forEach((item) => node.childNodes.forEach((c) => build(c, { ...scope, [name]: item }, out))); return; }
+  const el = document.createElementNS(node.namespaceURI, node.localName);
+  let value = null;
+  for (const a of node.attributes) {
+    const m = a.value.match(WHOLE);
+    if (a.name === 'onclick') el.addEventListener('click', get(scope, m[1]));
+    else if (a.name === 'onchange') { el.dataset.key = m[1]; el.addEventListener('input', get(scope, m[1])); }
+    else if (a.name === 'value') value = fill(a.value, scope);
+    else el.setAttribute(a.name, fill(a.value, scope));
+  }
+  node.childNodes.forEach((c) => build(c, scope, el));
+  if (value !== null) el.value = value;
+  out.appendChild(el);
+}
+function render() {
+  const focused = document.activeElement, key = focused && focused.dataset ? focused.dataset.key : null;
+  const caret = key ? focused.selectionStart : null, side = root.querySelector('aside'), top = side ? side.scrollTop : 0;
+  const frag = document.createDocumentFragment(), scope = app.renderVals();
+  tpl.content.childNodes.forEach((c) => build(c, scope, frag));
+  root.replaceChildren(frag);
+  root.querySelector('aside').scrollTop = top;
+  if (key) { const again = root.querySelector('[data-key="' + key + '"]'); if (again) { again.focus(); again.setSelectionRange(caret, caret); } }
+}
+render();
+</script>
+</body>
+</html>
